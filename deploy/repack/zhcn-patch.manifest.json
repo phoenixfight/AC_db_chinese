@@ -1,0 +1,113 @@
+{
+  "generated_at": "2026-12-24T10:48:55.014231+00:00",
+  "patch": "zhcn-patch.sql",
+  "sha256": "afaca0609c28d5b50a397e6f33d88000a54435b6e5b275b6274437e38c6a949b",
+  "locale_tables": 19,
+  "checks": [
+    {
+      "label": "achievement_reward_locale",
+      "sql": "SELECT COUNT(*) FROM acore_world.`achievement_reward_locale` WHERE `Locale`='zhCN'",
+      "expected": 36
+    },
+    {
+      "label": "acore_string_locale",
+      "sql": "SELECT COUNT(*) FROM acore_world.`acore_string_locale` WHERE `locale`='zhCN'",
+      "expected": 1355
+    },
+    {
+      "label": "broadcast_text_locale",
+      "sql": "SELECT COUNT(*) FROM acore_world.`broadcast_text_locale` WHERE `locale`='zhCN'",
+      "expected": 73039
+    },
+    {
+      "label": "creature_template_locale",
+      "sql": "SELECT COUNT(*) FROM acore_world.`creature_template_locale` WHERE `locale`='zhCN'",
+      "expected": 29928
+    },
+    {
+      "label": "creature_text_locale",
+      "sql": "SELECT COUNT(*) FROM acore_world.`creature_text_locale` WHERE `Locale`='zhCN'",
+      "expected": 14353
+    },
+    {
+      "label": "gameobject_template_locale",
+      "sql": "SELECT COUNT(*) FROM acore_world.`gameobject_template_locale` WHERE `locale`='zhCN'",
+      "expected": 21501
+    },
+    {
+      "label": "gossip_menu_option_locale",
+      "sql": "SELECT COUNT(*) FROM acore_world.`gossip_menu_option_locale` WHERE `Locale`='zhCN'",
+      "expected": 4557
+    },
+    {
+      "label": "item_set_names_locale",
+      "sql": "SELECT COUNT(*) FROM acore_world.`item_set_names_locale` WHERE `locale`='zhCN'",
+      "expected": 2481
+    },
+    {
+      "label": "item_template_locale",
+      "sql": "SELECT COUNT(*) FROM acore_world.`item_template_locale` WHERE `locale`='zhCN'",
+      "expected": 43400
+    },
+    {
+      "label": "npc_text_locale",
+      "sql": "SELECT COUNT(*) FROM acore_world.`npc_text_locale` WHERE `Locale`='zhCN'",
+      "expected": 8231
+    },
+    {
+      "label": "page_text_locale",
+      "sql": "SELECT COUNT(*) FROM acore_world.`page_text_locale` WHERE `locale`='zhCN'",
+      "expected": 1946
+    },
+    {
+      "label": "points_of_interest_locale",
+      "sql": "SELECT COUNT(*) FROM acore_world.`points_of_interest_locale` WHERE `locale`='zhCN'",
+      "expected": 453
+    },
+    {
+      "label": "quest_greeting_locale",
+      "sql": "SELECT COUNT(*) FROM acore_world.`quest_greeting_locale` WHERE `locale`='zhCN'",
+      "expected": 97
+    },
+    {
+      "label": "quest_offer_reward_locale",
+      "sql": "SELECT COUNT(*) FROM acore_world.`quest_offer_reward_locale` WHERE `locale`='zhCN'",
+      "expected": 9461
+    },
+    {
+      "label": "quest_request_items_locale",
+      "sql": "SELECT COUNT(*) FROM acore_world.`quest_request_items_locale` WHERE `locale`='zhCN'",
+      "expected": 9427
+    },
+    {
+      "label": "quest_template_locale",
+      "sql": "SELECT COUNT(*) FROM acore_world.`quest_template_locale` WHERE `locale`='zhCN'",
+      "expected": 9465
+    },
+    {
+      "label": "trainer_locale",
+      "sql": "SELECT COUNT(*) FROM acore_world.`trainer_locale` WHERE `locale`='zhCN'",
+      "expected": 125
+    },
+    {
+      "label": "ai_playerbot_texts.text_loc4",
+      "sql": "SELECT COUNT(*) FROM acore_playerbots.ai_playerbot_texts WHERE text_loc4<>''",
+      "expected": 1946
+    },
+    {
+      "label": "playerbots_names (Chinese)",
+      "sql": "SELECT COUNT(*) FROM acore_characters.`playerbots_names` WHERE CHAR_LENGTH(`name`) <> LENGTH(`name`)",
+      "expected": 100000
+    },
+    {
+      "label": "playerbots_guild_names (Chinese)",
+      "sql": "SELECT COUNT(*) FROM acore_characters.`playerbots_guild_names` WHERE CHAR_LENGTH(`name`) <> LENGTH(`name`)",
+      "expected": 400
+    },
+    {
+      "label": "playerbots_arena_team_names (Chinese)",
+      "sql": "SELECT COUNT(*) FROM acore_characters.`playerbots_arena_team_names` WHERE CHAR_LENGTH(`name`) <> LENGTH(`name`)",
+      "expected": 300
+    }
+  ]
+}
