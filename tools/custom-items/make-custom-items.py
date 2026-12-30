@@ -10,7 +10,7 @@ import sys
 
 import pymysql
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'mpq-toolkit'))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mpqutil import write_mpq_v2, MPQReader  # noqa: E402
 
 ROOT = r'D:\games\AzerothCore'
@@ -66,7 +66,7 @@ ITEMS = [
          sockets=SOCKETS,
          stats=[('agility', 200), ('stamina', 200), ('hit', 500),
                 ('crit', 500), ('haste', 500)]),
-    dict(entry=1000006, template=30311, name='相位之剑',
+    dict(entry=1000006, template=39344, name='相位之剑',
          # DPS 350 at 2.8s swing: (784+1176)/2/2.8 = 350
          damage=dict(dmg_min1=784, dmg_max1=1176, dmg_type1=0, delay=2800),
          sockets=SOCKETS,
@@ -77,7 +77,7 @@ ITEMS = [
          stats=[('strength', 200), ('intellect', 200), ('agility', 200),
                 ('stamina', 200), ('hit', 2000), ('defense', 2000),
                 ('block', 2000), ('dodge', 2000), ('spellpower', 10000)]),
-    dict(entry=1000008, template=30311, name='相位之剑',
+    dict(entry=1000008, template=39344, name='相位之剑',
          # DPS 350 at 2.8s swing: (784+1176)/2/2.8 = 350
          damage=dict(dmg_min1=784, dmg_max1=1176, dmg_type1=0, delay=2800),
          sockets=SOCKETS,
@@ -89,6 +89,11 @@ ITEMS = [
          stats=[('strength', 50000), ('intellect', 50000), ('agility', 50000),
                 ('stamina', 50000), ('hit', 50000), ('defense', 50000),
                 ('block', 50000), ('dodge', 50000), ('spellpower', 50000)]),
+    # Same custom config as 1000006 / 1000008, but cloned from item 1728.
+    dict(entry=1000010, template=1728, name='相位之剑', inherit_config=1000006,
+         stats=[]),
+    dict(entry=1000011, template=1728, name='相位之剑', inherit_config=1000008,
+         stats=[]),
 ]
 
 
@@ -124,13 +129,17 @@ def main():
         row['name'] = spec['name']
         row['ItemLevel'] = 300
         row['RequiredLevel'] = 1
-        row.update(spec.get('damage', {}))
-        row.update(spec.get('limits', {}))
-        row.update(spec.get('sockets', {}))
+        row['Quality'] = 5  # orange (legendary) for every custom item
+        stats_spec = spec
+        if spec.get('inherit_config'):
+            stats_spec = next(s for s in ITEMS if s['entry'] == spec['inherit_config'])
+        row.update(stats_spec.get('damage', {}))
+        row.update(stats_spec.get('limits', {}))
+        row.update(stats_spec.get('sockets', {}))
         for n in range(1, 11):
             row['stat_type%d' % n] = 0
             row['stat_value%d' % n] = 0
-        for n, (stat, value) in enumerate(spec['stats'], 1):
+        for n, (stat, value) in enumerate(stats_spec['stats'], 1):
             row['stat_type%d' % n] = STAT[stat]
             row['stat_value%d' % n] = value
         collist = ', '.join('`%s`' % c for c in cols)
@@ -190,21 +199,31 @@ def main():
                          all(old.read(n) == d for n, d in existing))
         except Exception:
             unchanged = False
+    def safe_write(path, files):
+        try:
+            write_mpq_v2(path, files)
+            return path
+        except PermissionError:
+            staged = path + '.new'
+            write_mpq_v2(staged, files)
+            print('client holds %s -> staged %s (run finalize-client-patch.py)' % (path, staged))
+            return staged
+
     if not unchanged:
-        write_mpq_v2(CLIENT_MPQ, existing + [('DBFilesClient\\Item.dbc', newdbc)])
+        safe_write(CLIENT_MPQ, existing + [('DBFilesClient\\Item.dbc', newdbc)])
     # Locale fallback: whichever patch chain wins, the custom Item.dbc is present.
     try:
         loc_ok = MPQReader(LOCALE_MPQ).read('DBFilesClient\\Item.dbc') == newdbc
     except Exception:
         loc_ok = False
     if not loc_ok:
-        write_mpq_v2(LOCALE_MPQ, [('DBFilesClient\\Item.dbc', newdbc)])
-    m = MPQReader(CLIENT_MPQ)
-    check = m.read('DBFilesClient\\Item.dbc')
+        safe_write(LOCALE_MPQ, [('DBFilesClient\\Item.dbc', newdbc)])
+    verify_path = CLIENT_MPQ + '.new' if os.path.exists(CLIENT_MPQ + '.new') else CLIENT_MPQ
+    check = MPQReader(verify_path).read('DBFilesClient\\Item.dbc')
     assert check == newdbc, 'MPQ readback mismatch'
     mc, rc, fc, rsz, sbs = struct.unpack_from('<4sIIII', check, 0)
     assert rc == records + len(ITEMS)
-    print('Client MPQ:', CLIENT_MPQ, os.path.getsize(CLIENT_MPQ), 'bytes |', rc,
+    print('Client MPQ:', verify_path, os.path.getsize(verify_path), 'bytes |', rc,
           'Item.dbc records |', 'unchanged (not rewritten)' if unchanged else 'rewritten', '| readback OK')
 
 

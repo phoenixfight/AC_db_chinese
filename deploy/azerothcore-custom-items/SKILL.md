@@ -51,6 +51,7 @@ description: 用于在 AzerothCore 3.3.5a (WotLK 12340) 单机环境中制作自
    ```
    注意 AC 没有 `.reload item_template` 命令（只有 `item_template_locale`），改模板必须重启。`Start-AzerothCore.ps1` 会自动执行 zhCN 补丁检查；偶发某个 locale 表被清空时补丁会自动重放，属正常现象。
 5. 完全退出并重启 `Wow.exe` 让客户端加载新的 `patch-9.MPQ`；GM 用 `.additem <entry>` 验证图标、中文名、属性与装备限制。
+   - 若生成器运行时 `Wow.exe` 未关闭，补丁会写成 `*.MPQ.new` 暂存，此时关闭客户端后运行 `repack\finalize-client-patch.py`（仓库副本 `tools/custom-items/`）把暂存文件替换到位并校验。
 
 ## 4. MPQ 工具包 CLI（`tools/mpq-toolkit/mpq_tool.py`）
 
@@ -84,12 +85,14 @@ python mpq_tool.py pack out.MPQ --add <local-file> <archive-name>
 | 1000003 | 防御之力坠饰 | 54588 | 含格挡/防御/命中/精准/急速，无限制 |
 | 1000004 | 法术之力坠饰 | 54588 | 治疗 41 + 法伤 42 各 50000，无限制 |
 | 1000005 | 群星之弓 | 34334 Thori'dal | DPS 400 / 4.0s，3孔 2红1黄 |
-| 1000006 | 相位之剑 | 30311 Warp Slicer | DPS 350 / 2.8s，法术效果 10000 |
+| 1000006 | 相位之剑 | 39344 Slayer of the Lifeless | DPS 350 / 2.8s，法术效果 10000 |
 | 1000007 | 皇家之剑 | 43085 Royal Crest | 盾牌，无伤害，法术效果 10000 |
-| 1000008 | 相位之剑 | 30311 | 五维与命中/暴击/急速各 50000，法术效果 50000 |
+| 1000008 | 相位之剑 | 39344 | 五维与命中/暴击/急速各 50000，法术效果 50000 |
 | 1000009 | 皇家之剑 | 43085 | 力智敏耐 + 命中/防御/格挡/躲闪各 50000，法术效果 50000 |
+| 1000010 | 相位之剑 | 1728 Teebu's Blazing Longsword | 定制配置继承 1000006（`inherit_config`） |
+| 1000011 | 相位之剑 | 1728 | 定制配置继承 1000008（`inherit_config`） |
 
-模板语义提醒：54588 实为饰品（InventoryType 12），43085 实为盾牌（class 4 / InventoryType 14）；34334、30311 自带 `maxcount=1`（唯一）。
+全部物品统一 `Quality=5`（橙色/传说）、`ItemLevel=300`、`RequiredLevel=1`。模板 30311 (Warp Slicer) 带 `Flags=100352`（含 `ITEM_FLAG_REAL_DURATION`），克隆出的物品会被服务器按时限清理，因此 1000006/1000008 已改以 39344 为模板；新物品不要再用 30311。模板语义提醒：54588 实为饰品（InventoryType 12），43085 实为盾牌（class 4 / InventoryType 14）；34334、1728 自带 `maxcount=1`（唯一）。
 
 ## 7. 验证与常见坑
 
