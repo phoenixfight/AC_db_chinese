@@ -91,6 +91,9 @@ python mpq_tool.py pack out.MPQ --add <local-file> <archive-name>
 | 1000009 | 皇家之剑 | 43085 | 力智敏耐 + 命中/防御/格挡/躲闪各 50000，法术效果 50000 |
 | 1000010 | 相位之剑 | 1728 Teebu's Blazing Longsword | 定制配置继承 1000006（`inherit_config`） |
 | 1000011 | 相位之剑 | 1728 | 定制配置继承 1000008（`inherit_config`） |
+| 1000012 | 无尽背包 | 50317 Papa's New Bag | 容器 36 格（`ContainerSlots`），`maxcount=0`，`BuyPrice`/`SellPrice`=1000000 铜（100G） |
+
+生成器支持 `fields` 覆盖任意 `item_template` 列（如背包格数、价格），以及 `inherit_config` 复用另一件定制物品的属性/伤害/插槽配置。
 
 全部物品统一 `Quality=5`（橙色/传说）、`ItemLevel=300`、`RequiredLevel=1`。模板 30311 (Warp Slicer) 带 `Flags=100352`（含 `ITEM_FLAG_REAL_DURATION`），克隆出的物品会被服务器按时限清理，因此 1000006/1000008 已改以 39344 为模板；新物品不要再用 30311。模板语义提醒：54588 实为饰品（InventoryType 12），43085 实为盾牌（class 4 / InventoryType 14）；34334、1728 自带 `maxcount=1`（唯一）。
 

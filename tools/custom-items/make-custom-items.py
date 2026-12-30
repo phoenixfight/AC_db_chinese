@@ -94,6 +94,11 @@ ITEMS = [
          stats=[]),
     dict(entry=1000011, template=1728, name='相位之剑', inherit_config=1000008,
          stats=[]),
+    # 36-slot bag, non-unique, 100g vendor buy/sell price.
+    dict(entry=1000012, template=50317, name='无尽背包',
+         limits=dict(ItemLimitCategory=0, maxcount=0),
+         fields=dict(ContainerSlots=36, BuyPrice=1000000, SellPrice=1000000),
+         stats=[]),
 ]
 
 
@@ -136,6 +141,7 @@ def main():
         row.update(stats_spec.get('damage', {}))
         row.update(stats_spec.get('limits', {}))
         row.update(stats_spec.get('sockets', {}))
+        row.update(stats_spec.get('fields', {}))
         for n in range(1, 11):
             row['stat_type%d' % n] = 0
             row['stat_value%d' % n] = 0
