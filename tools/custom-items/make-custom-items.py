@@ -10,7 +10,7 @@ import sys
 
 import pymysql
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'mpq-toolkit'))
 from mpqutil import write_mpq_v2, MPQReader  # noqa: E402
 
 ROOT = r'D:\games\AzerothCore'

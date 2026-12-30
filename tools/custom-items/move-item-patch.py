@@ -4,7 +4,7 @@ import os
 import struct
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'mpq-toolkit'))
 from mpqutil import write_mpq, MPQReader  # noqa: E402
 
 DATA = r'D:\games\3.3.5\Data'

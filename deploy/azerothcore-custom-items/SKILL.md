@@ -13,7 +13,7 @@ description: 用于在 AzerothCore 3.3.5a (WotLK 12340) 单机环境中制作自
 |---|---|
 | 数据库 | `acore_world` / `acore_playerbots`，MySQL 端口 3308，`--defaults-file=D:\games\AzerothCore\config\my.ini`，root 无密码 |
 | 生成脚本 | `D:\games\AzerothCore\repack\make-custom-items.py`（仓库副本：`tools/custom-items/`） |
-| MPQ 读写库 | `repack\mpqutil.py`（纯 Python，实现 MPQ v1 hash/block 表、StormLib 加解密、PKWARE implode / bzip2 / zlib 解压、SINGLE_UNIT MPQ 写入） |
+| MPQ 工具包 | 仓库 `tools/mpq-toolkit/`：`mpqutil.py`（纯 Python MPQ v1/v2 读写、StormLib 加解密、PKWARE implode / bzip2 / zlib 解压、`write_mpq_v2`）与 CLI `mpq_tool.py`；本地工作副本在 `repack\mpqutil.py` |
 | SQL 补丁 | `repack\custom-items.sql`（幂等，直接写入 DB，**不要**放进 `data/sql/updates` 以免每次启动重复加载） |
 | 服务端 DBC | `D:\games\AzerothCore\server\data\dbc\Item.dbc`，原始备份 `Item.dbc.bak` |
 | 客户端补丁 | `D:\games\3.3.5\Data\patch-9.MPQ`（已含自定义 `GlueStrings.lua`、`Spell.dbc`、`GLUEXML.TOC.SIG`、`LFGDungeons.dbc`；原版备份 `patch-9.MPQ.bak`）与优先级兜底 `Data\zhCN\patch-zhCN-3.MPQ` |
@@ -52,7 +52,21 @@ description: 用于在 AzerothCore 3.3.5a (WotLK 12340) 单机环境中制作自
    注意 AC 没有 `.reload item_template` 命令（只有 `item_template_locale`），改模板必须重启。`Start-AzerothCore.ps1` 会自动执行 zhCN 补丁检查；偶发某个 locale 表被清空时补丁会自动重放，属正常现象。
 5. 完全退出并重启 `Wow.exe` 让客户端加载新的 `patch-9.MPQ`；GM 用 `.additem <entry>` 验证图标、中文名、属性与装备限制。
 
-## 4. Item.dbc / MPQ 要点
+## 4. MPQ 工具包 CLI（`tools/mpq-toolkit/mpq_tool.py`）
+
+无需 StormLib / .NET，直接 Python 调用：
+
+```bash
+python mpq_tool.py list <mpq>                       # 头信息与文件清单
+python mpq_tool.py verify <mpq> --dbc DBFilesClient\\Item.dbc --dbc-id 1000009
+python mpq_tool.py get <mpq> <archive-name> -o out.bin
+python mpq_tool.py extract <mpq> <dir>
+python mpq_tool.py pack out.MPQ --add <local-file> <archive-name>
+```
+
+`verify` 会逐文件读回校验并报告 `format: v2 (WotLK)` 及指定 DBC 记录是否存在；`pack` 一律输出 v2 补丁。`tools/custom-items/` 下的脚本通过 `../mpq-toolkit` 引用该库，不再各自复制一份。
+
+## 5. Item.dbc / MPQ 要点
 
 - 3.3.5 `Item.dbc` = `WDBC` 头 + 8 字段、记录 32 字节、字符串块 1 字节；服务端 `data/dbc/Item.dbc` 与客户端 `patch-zhCN-2.MPQ` 里的 DBC 内容一致（1,475,093 字节 / 46,096 行），可直接以服务端文件为基线。
 - 追加记录的 8 个字段：`ID, ClassID, SubclassID, Sound_Override_Subclassid, Material, DisplayInfoID, InventoryType, SheatheType` 复制模板行，仅替换 ID；末尾 6 字节 padding 也要原样复制。更新头部 `records` 计数。
@@ -61,7 +75,7 @@ description: 用于在 AzerothCore 3.3.5a (WotLK 12340) 单机环境中制作自
 - `patch-9.MPQ` 是已有自定义 DBC 的落点，生成器以它为目标并保留其原有文件；同时维护 `Data\zhCN\patch-zhCN-3.MPQ` 作为只含 `Item.dbc` 的兜底，使无论基础补丁链还是本地化补丁链优先级更高，自定义 `Item.dbc` 都生效。
 - 每次改完用 `MPQReader` 逐文件读回校验，并确认头部 `formatVersion=1`；`move-item-patch.py` 记录了一次性迁移做法（含 PKWARE implode 解压），后续无需再运行。
 
-## 5. 现有物品清单（1000001–1000009）
+## 6. 现有物品清单（1000001–1000009）
 
 | ID | 名称 | 模板 | 要点 |
 |---|---|---|---|
@@ -77,7 +91,7 @@ description: 用于在 AzerothCore 3.3.5a (WotLK 12340) 单机环境中制作自
 
 模板语义提醒：54588 实为饰品（InventoryType 12），43085 实为盾牌（class 4 / InventoryType 14）；34334、30311 自带 `maxcount=1`（唯一）。
 
-## 6. 验证与常见坑
+## 7. 验证与常见坑
 
 - 验证 SQL：`SELECT entry,name,ItemLevel,RequiredLevel,dmg_min1,dmg_max1,delay,stat_type1..10,ItemLimitCategory,maxcount,socketColor_1..3 FROM item_template WHERE entry BETWEEN ...`；DPS 用公式复核。
 - 验证 DBC/MPQ：`MPQReader(patch-9.MPQ).read('DBFilesClient\\Item.dbc')` 应等于服务端 `Item.dbc`，且 `records` 数 = 46,096 + 自定义物品数。
