@@ -16,7 +16,8 @@ description: 用于在 AzerothCore 3.3.5a (WotLK 12340) 单机环境中制作自
 | MPQ 读写库 | `repack\mpqutil.py`（纯 Python，实现 MPQ v1 hash/block 表、StormLib 加解密、PKWARE implode / bzip2 / zlib 解压、SINGLE_UNIT MPQ 写入） |
 | SQL 补丁 | `repack\custom-items.sql`（幂等，直接写入 DB，**不要**放进 `data/sql/updates` 以免每次启动重复加载） |
 | 服务端 DBC | `D:\games\AzerothCore\server\data\dbc\Item.dbc`，原始备份 `Item.dbc.bak` |
-| 客户端补丁 | `D:\games\3.3.5\Data\patch-9.MPQ`（已含自定义 `GlueStrings.lua`、`Spell.dbc`、`GLUEXML.TOC.SIG`、`LFGDungeons.dbc`；原版备份 `patch-9.MPQ.bak`） |
+| 客户端补丁 | `D:\games\3.3.5\Data\patch-9.MPQ`（已含自定义 `GlueStrings.lua`、`Spell.dbc`、`GLUEXML.TOC.SIG`、`LFGDungeons.dbc`；原版备份 `patch-9.MPQ.bak`）与优先级兜底 `Data\zhCN\patch-zhCN-3.MPQ` |
+| 补丁重建脚本 | `repack\rebuild-client-patch.py`（仓库副本 `tools/custom-items/`） |
 | 客户端数据 | `Data\zhCN\patch-zhCN-2.MPQ` 是现有最高优先级本地化补丁，其中的 Item.dbc 为 46,096 行的基线 |
 | 运维脚本 | `repack\Start-AzerothCore.ps1` / `Stop-AzerothCore.ps1` |
 
@@ -56,9 +57,9 @@ description: 用于在 AzerothCore 3.3.5a (WotLK 12340) 单机环境中制作自
 - 3.3.5 `Item.dbc` = `WDBC` 头 + 8 字段、记录 32 字节、字符串块 1 字节；服务端 `data/dbc/Item.dbc` 与客户端 `patch-zhCN-2.MPQ` 里的 DBC 内容一致（1,475,093 字节 / 46,096 行），可直接以服务端文件为基线。
 - 追加记录的 8 个字段：`ID, ClassID, SubclassID, Sound_Override_Subclassid, Material, DisplayInfoID, InventoryType, SheatheType` 复制模板行，仅替换 ID；末尾 6 字节 padding 也要原样复制。更新头部 `records` 计数。
 - 客户端红问号的根因是 `Item.dbc` 缺少新物品 ID（图标通过 `DisplayInfoID → ItemDisplayInfo.dbc` 解析）；模板的 DisplayInfoID 已存在，无需改 `ItemDisplayInfo.dbc`。
-- `patch-9.MPQ` 的优先级高于本地化补丁，是已有自定义 DBC 的落点；不要再单独建 `patch-zhCN-3.MPQ`（已归档为 `.bak`）。生成器现在以 `patch-9.MPQ` 为目标并保留其原文件。
-- 写入 MPQ 前确认 `Wow.exe` 已退出，否则文件被占用（`PermissionError`）。`mpqutil.py` 用未压缩 `SINGLE_UNIT` 文件写出，最兼容 3.3.5 Storm 读取器；用其 `MPQReader` 做逐文件读回校验。
-- 一次性迁移脚本 `move-item-patch.py` 记录过「把 locale 补丁合并进 patch-9.MPQ」的做法（含 PKWARE implode 解压），后续无需再运行。
+- **必须写成 MPQ v2**：3.3.5 客户端所有官方补丁都是 `headerSize=44, formatVersion=1`、多扇区压缩（bzip2 mask `0x10`、PKWARE implode `0x08`），而 `mpqutil.write_mpq` 生成的 v1（headerSize 32 / ver 0）+ 未压缩 `SINGLE_UNIT` 补丁**不会被 Storm 加载**，表现为自定义物品全是红色问号。用 `mpqutil.write_mpq_v2`（或 `rebuild-client-patch.py`）写；写入前确认 `Wow.exe` 已退出，否则文件被占用。
+- `patch-9.MPQ` 是已有自定义 DBC 的落点，生成器以它为目标并保留其原有文件；同时维护 `Data\zhCN\patch-zhCN-3.MPQ` 作为只含 `Item.dbc` 的兜底，使无论基础补丁链还是本地化补丁链优先级更高，自定义 `Item.dbc` 都生效。
+- 每次改完用 `MPQReader` 逐文件读回校验，并确认头部 `formatVersion=1`；`move-item-patch.py` 记录了一次性迁移做法（含 PKWARE implode 解压），后续无需再运行。
 
 ## 5. 现有物品清单（1000001–1000009）
 

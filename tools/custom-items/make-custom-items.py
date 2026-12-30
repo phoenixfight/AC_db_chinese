@@ -11,13 +11,14 @@ import sys
 import pymysql
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from mpqutil import write_mpq, MPQReader  # noqa: E402
+from mpqutil import write_mpq_v2, MPQReader  # noqa: E402
 
 ROOT = r'D:\games\AzerothCore'
 CLIENT = r'D:\games\3.3.5'
 SQL_OUT = os.path.join(ROOT, 'repack', 'custom-items.sql')
 SERVER_DBC = os.path.join(ROOT, 'server', 'data', 'dbc', 'Item.dbc')
 CLIENT_MPQ = os.path.join(CLIENT, 'Data', 'patch-9.MPQ')
+LOCALE_MPQ = os.path.join(CLIENT, 'Data', 'zhCN', 'patch-zhCN-3.MPQ')
 
 # 3.3.5 ItemModType codes
 STAT = {
@@ -180,15 +181,24 @@ def main():
             lf = old.read('(listfile)')
             names = [x.decode('latin-1') for x in lf.replace(b'\r', b'').split(b'\n') if x.strip()] if lf else []
             for n in names:
-                if n in ('(listfile)', '(attributes)', 'DBFilesClient\\Item.dbc'):
+                if n in ('(listfile)', 'DBFilesClient\\Item.dbc'):
                     continue
                 existing.append((n, old.read(n)))
-            unchanged = (old.read('DBFilesClient\\Item.dbc') == newdbc and
+            with open(CLIENT_MPQ, 'rb') as f:
+                v2 = struct.unpack_from('<H', f.read(16), 12)[0] == 1
+            unchanged = (v2 and old.read('DBFilesClient\\Item.dbc') == newdbc and
                          all(old.read(n) == d for n, d in existing))
         except Exception:
             unchanged = False
     if not unchanged:
-        write_mpq(CLIENT_MPQ, existing + [('DBFilesClient\\Item.dbc', newdbc)])
+        write_mpq_v2(CLIENT_MPQ, existing + [('DBFilesClient\\Item.dbc', newdbc)])
+    # Locale fallback: whichever patch chain wins, the custom Item.dbc is present.
+    try:
+        loc_ok = MPQReader(LOCALE_MPQ).read('DBFilesClient\\Item.dbc') == newdbc
+    except Exception:
+        loc_ok = False
+    if not loc_ok:
+        write_mpq_v2(LOCALE_MPQ, [('DBFilesClient\\Item.dbc', newdbc)])
     m = MPQReader(CLIENT_MPQ)
     check = m.read('DBFilesClient\\Item.dbc')
     assert check == newdbc, 'MPQ readback mismatch'

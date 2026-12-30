@@ -289,6 +289,78 @@ def _inflate(data, want):
     return out[:want] if want else out
 
 
+def write_mpq_v2(path, files, sector_shift=3):
+    """Write a WotLK-compatible MPQ (headerSize 44, formatVersion 1, bzip2 sectors).
+
+    files: list of (archive_name, bytes). Locale-neutral, unencrypted entries.
+    """
+    import bz2
+    names = [n for n, _ in files] + ['(listfile)']
+    hash_size = 1
+    while hash_size < len(names) * 2:
+        hash_size <<= 1
+    header_size = 44
+    sector_size = 512 << sector_shift
+    hash_pos = header_size
+    block_pos = hash_pos + hash_size * 16
+    blocks, payload, hashes = [], bytearray(), [None] * hash_size
+
+    def place(name, bi):
+        idx = hash_string(name, 0) & (hash_size - 1)
+        while hashes[idx] is not None:
+            idx = (idx + 1) & (hash_size - 1)
+        hashes[idx] = (hash_string(name, 1), hash_string(name, 2), 0, bi)
+
+    def store(bi, name, content):
+        n = (len(content) + sector_size - 1) // sector_size
+        offs = [(n + 1) * 4]
+        body = bytearray()
+        compressed = False
+        for i in range(n):
+            part = content[i * sector_size:(i + 1) * sector_size]
+            if not part:
+                offs.append(offs[-1])
+                continue
+            try:
+                comp = b'\x10' + bz2.compress(part, 9)
+            except Exception:
+                comp = b''
+            if comp and len(comp) < len(part):
+                body += comp
+                compressed = True
+            else:
+                body += part
+            offs.append(offs[0] + len(body))
+        data = struct.pack('<%dI' % len(offs), *offs) + bytes(body)
+        flags = MPQ_FILE_EXISTS | (MPQ_FILE_COMPRESS if compressed else 0)
+        blocks.append((0, len(data), len(content), flags))
+        payload.extend(data)
+        place(name, bi)
+
+    for bi, (name, content) in enumerate(files):
+        store(bi, name, content)
+    lf = ('\r\n'.join(n for n, _ in files) + '\r\n').encode('latin-1')
+    store(len(files), '(listfile)', lf)
+
+    data_start = block_pos + len(blocks) * 16
+    blocks = [(data_start + (sum(b[1] for b in blocks[:i])), b[1], b[2], b[3])
+              for i, b in enumerate(blocks)]
+    ht = bytearray()
+    for h in hashes:
+        ht += struct.pack('<IIII', *(h if h else (HASH_ENTRY_EMPTY, HASH_ENTRY_EMPTY, 0xFFFFFFFF, HASH_ENTRY_EMPTY)))
+    bt = b''.join(struct.pack('<IIII', *b) for b in blocks)
+    total = data_start + len(payload)
+    header = struct.pack('<4sIIHHIIIIQHH', b'MPQ\x1a', header_size, total, 1, sector_shift,
+                         hash_pos, block_pos, hash_size, len(blocks), 0, 0, 0)
+    assert len(header) == header_size
+    with open(path, 'wb') as f:
+        f.write(header)
+        f.write(_encrypt(bytes(ht), hash_string('(hash table)', 3)))
+        f.write(_encrypt(bt, hash_string('(block table)', 3)))
+        f.write(payload)
+    return total
+
+
 def write_mpq(path, files, sector_shift=3, compress=False):
     """files: list of (archive_name, bytes). Creates a v1 archive with SINGLE_UNIT files.
     compress=False writes plain sector data (safest for the 3.3.5 Storm reader)."""
