@@ -97,6 +97,9 @@ python mpq_tool.py pack out.MPQ --add <local-file> <archive-name>
 | 1000015 | 普通防御之戒 | 51557 | **紫色**(`Quality=4`)、不唯一；保留传送达拉然 |
 | 1000016 | 普通攻击之戒 | 51560 | **紫色**(`Quality=4`)、不唯一；保留传送达拉然 |
 | 1000017 | 逐风者之剑 | 19019 Thunderfury | DPS 350 / 1.9s，`spellid_1=21992` PPM=4 特效保留，唯一 |
+| 1000018 | 霜之哀伤 | 1000001（定制物品） | 五维各 500，急速/暴击/命中各 1000，法术强度 5000；继承 1000001 的 DPS 440 / 4.0s 等字段 |
+
+`template` 可以是基础物品，也可以是**列表中更早的定制物品**（生成器按顺序把新 DBC 记录加入查找表），用于"复制某件已做好的物品再改属性"。
 
 生成器支持 `fields` 覆盖任意 `item_template` 列（如背包格数、价格、`Quality`），以及 `inherit_config` 复用另一件定制物品的属性/伤害/插槽配置。模板的 `spellid_*`/`spelltrigger_*`/`spellppmRate_*`/`spellcooldown_*` 等一律继承，因此传送与特效自动保留。
 

@@ -133,6 +133,11 @@ ITEMS = [
          stats=[('strength', 500), ('intellect', 500), ('agility', 500),
                 ('stamina', 500), ('spirit', 500), ('hit', 1000),
                 ('crit', 1000), ('haste', 1000), ('parry', 1000)]),
+    # Clone of our custom 1000001 (DPS 440 / 4.0s, orange, unique) with weaker stats.
+    dict(entry=1000018, template=1000001, name='霜之哀伤',
+         stats=[('strength', 500), ('agility', 500), ('stamina', 500),
+                ('intellect', 500), ('spirit', 500), ('haste', 1000),
+                ('crit', 1000), ('hit', 1000), ('spellpower', 5000)]),
 ]
 
 
@@ -202,13 +207,16 @@ def main():
     for i in range(records):
         off = 20 + i * rsize
         by_id[struct.unpack_from('<I', dbc, off)[0]] = bytes(dbc[off:off + rsize])
-    assert all(s['template'] in by_id for s in ITEMS)
     assert not any(s['entry'] in by_id for s in ITEMS), 'custom entries already in Item.dbc'
     tail = bytes(dbc[20 + records * rsize:])
     newrecords = b''
     for spec in ITEMS:
+        # Templates may be base items or earlier custom items (ITEMS is in ID order).
+        if spec['template'] not in by_id:
+            raise SystemExit('no Item.dbc record for template %s' % spec['template'])
         rec = bytearray(by_id[spec['template']])
         struct.pack_into('<I', rec, 0, spec['entry'])
+        by_id[spec['entry']] = bytes(rec)
         newrecords += bytes(rec)
     newdbc = (bytes(dbc[:4]) + struct.pack('<IIII', records + len(ITEMS), fields, rsize, sbsize)
               + bytes(dbc[20:20 + records * rsize]) + newrecords + tail)
