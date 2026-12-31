@@ -172,7 +172,7 @@ def main():
         row['entry'] = spec['entry']
         row['name'] = spec['name']
         row['ItemLevel'] = 300
-        row['RequiredLevel'] = 1
+        row['RequiredLevel'] = 0  # no level requirement; 0 lets the core's enchant check fall back to ItemLevel
         row['Quality'] = 5  # orange (legendary) for every custom item
         stats_spec = spec
         if spec.get('inherit_config'):

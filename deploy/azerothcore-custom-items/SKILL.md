@@ -23,7 +23,7 @@ description: 用于在 AzerothCore 3.3.5a (WotLK 12340) 单机环境中制作自
 
 ## 2. 核心规则
 
-- **模板克隆**：`INSERT ... SELECT` 式地复制模板整行，只覆盖 `entry`、`name`、`ItemLevel`（当前统一 300）、`RequiredLevel`（1）、`stat_type1..10`/`stat_value1..10`、以及可选的 `damage` / `sockets` / `limits`。其余字段（displayid、Quality、bonding、Flags、spellid_1、Material、sheath、socketBonus、maxcount 等）继承模板。
+- **模板克隆**：`INSERT ... SELECT` 式地复制模板整行，只覆盖 `entry`、`name`、`ItemLevel`（当前统一 300）、`RequiredLevel`（0，无等级要求）、`stat_type1..10`/`stat_value1..10`、以及可选的 `damage` / `sockets` / `limits`。其余字段（displayid、Quality、bonding、Flags、spellid_1、Material、sheath、socketBonus、maxcount 等）继承模板。
 - **属性槽位上限 10**；超出需要精简。3.3.5 `ItemModType` 常用值：
   `3 敏捷 / 4 力量 / 5 智力 / 6 精神 / 7 耐力 / 12 防御 / 13 躲闪 / 15 格挡 / 31 命中 / 32 暴击 / 36 急速 / 37 精准 / 38 攻击强度 / 41 法术治疗 / 42 法术伤害 / 44 护甲穿透 / 45 法术强度`。
   「法术治疗和伤害」「法术效果」用 `45`；明确「各加」时用 `41` + `42`。
@@ -103,7 +103,7 @@ python mpq_tool.py pack out.MPQ --add <local-file> <archive-name>
 
 生成器支持 `fields` 覆盖任意 `item_template` 列（如背包格数、价格、`Quality`），以及 `inherit_config` 复用另一件定制物品的属性/伤害/插槽配置。模板的 `spellid_*`/`spelltrigger_*`/`spellppmRate_*`/`spellcooldown_*` 等一律继承，因此传送与特效自动保留。
 
-物品统一 `ItemLevel=300`、`RequiredLevel=1`；默认 `Quality=5`（橙色），需紫色的用 `fields=dict(Quality=4)`。模板 30311 (Warp Slicer) 带 `Flags=100352`（含 `ITEM_FLAG_REAL_DURATION`），克隆出的物品会被服务器按时限清理，因此 1000006/1000008 已改以 39344 为模板；新物品不要再用 30311。模板语义提醒：54588 实为饰品（InventoryType 12），43085 实为盾牌（class 4 / InventoryType 14）；34334、1728 自带 `maxcount=1`（唯一）。
+物品统一 `ItemLevel=300`、`RequiredLevel=0`（无等级要求）；默认 `Quality=5`（橙色），需紫色的用 `fields=dict(Quality=4)`。`RequiredLevel` 必须是 **0 而不是 1**：核心 `Spell.cpp` 的附魔/符文熔铸检查优先取 `RequiredLevel`，只有为 0 才回退到 `ItemLevel`；符文熔铸法术 `BaseLevel=40`，`RequiredLevel=1` 会触发 `SPELL_FAILED_LOWLEVEL`（客户端提示"物品等级太低"），0 则用 300 ≥ 40 通过。模板 30311 (Warp Slicer) 带 `Flags=100352`（含 `ITEM_FLAG_REAL_DURATION`），克隆出的物品会被服务器按时限清理，因此 1000006/1000008 已改以 39344 为模板；新物品不要再用 30311。模板语义提醒：54588 实为饰品（InventoryType 12），43085 实为盾牌（class 4 / InventoryType 14）；34334、1728 自带 `maxcount=1`（唯一）。
 
 ## 7. 验证与常见坑
 
