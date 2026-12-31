@@ -168,6 +168,8 @@ ITEMS = [
                 ('hit', 2000), ('attackpower', 1000), ('spellpower', 1000)]),
     # Ashbringer (Extra Effects), 50442: inherits its 3.0s delay, 0 damage and spell 18112.
     dict(entry=1000021, template=50442, name='灰烬使者',
+         # DPS 345 at 3.8s swing: (1049+1573)/2/3.8 = 345
+         damage=dict(dmg_min1=1049, dmg_max1=1573, dmg_type1=0, delay=3800),
          sockets=SOCKETS_META_RY,
          stats=[('strength', 200), ('agility', 200), ('intellect', 200),
                 ('stamina', 200), ('hit', 200), ('haste', 200),

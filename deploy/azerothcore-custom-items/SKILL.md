@@ -100,7 +100,7 @@ python mpq_tool.py pack out.MPQ --add <local-file> <archive-name>
 | 1000018 | 霜之哀伤 | 1000001（定制物品） | 五维各 500，急速/暴击/命中各 1000，法术强度 5000；继承 1000001 的 DPS 440 / 4.0s 等字段 |
 | 1000019 | 皇家防御之剑 | 23577 The Hungering Cold | 力智敏耐 200，命中/防御/格挡/躲闪 2000，法术强度 1000；3 孔红黄蓝；`delay=2800`、伤害 246–370（2.8s，DPS 110） |
 | 1000020 | 皇家攻击之剑 | 23577 | 力智敏耐 200，急速/暴击/命中 2000，攻击强度与法术强度 1000；3 孔红黄蓝；`delay=2800`、伤害 246–370（2.8s，DPS 110） |
-| 1000021 | 灰烬使者 | 50442 Ashbringer (Extra Effects) | 力敏智耐、命中/急速/暴击/护甲穿透各 200；3 孔彩色+红+黄；继承 `delay=3000`、0 伤害、`spellid_1=18112` |
+| 1000021 | 灰烬使者 | 50442 Ashbringer (Extra Effects) | 力敏智耐、命中/急速/暴击/护甲穿透各 200；3 孔彩色+红+黄；伤害 1049–1573 / `delay=3800`（DPS 345 / 3.8s）；`spellid_1=18112` |
 
 3 孔配置除 `SOCKETS`（2红1黄）、`SOCKETS_RGB`（红/黄/蓝 = 2/4/8）外还有 `SOCKETS_META_RY`（多彩/红/黄 = 1/2/4）。`inherit_config` 物品仍可用自己的 `limits`/`fields`/`sockets`/`damage` 覆盖继承来的配置（自身覆盖最后生效）。23577 带 `Flags=524288`（`ITEM_FLAG_UNIQUE_EQUIPPABLE`），会让克隆物品"只能装备一件"（与 `maxcount` 唯一无关）；1000019/1000020 已用 `fields=dict(Flags=0)` 清掉，可双持。
 
