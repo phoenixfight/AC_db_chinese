@@ -174,6 +174,14 @@ ITEMS = [
          stats=[('strength', 200), ('agility', 200), ('intellect', 200),
                 ('stamina', 200), ('hit', 200), ('haste', 200),
                 ('crit', 200), ('armorpenetration', 200)]),
+    # Defensive variant of 1000021, same Ashbringer (50442) base and swing.
+    dict(entry=1000022, template=50442, name='灰烬使者',
+         # DPS 345 at 3.8s swing: (1049+1573)/2/3.8 = 345
+         damage=dict(dmg_min1=1049, dmg_max1=1573, dmg_type1=0, delay=3800),
+         sockets=SOCKETS_META_RY,
+         stats=[('strength', 200), ('agility', 200), ('intellect', 200),
+                ('stamina', 200), ('hit', 2000), ('dodge', 2000),
+                ('parry', 2000), ('armorpenetration', 2000)]),
 ]
 
 
@@ -307,7 +315,11 @@ def main():
         loc_ok = False
     if not loc_ok:
         safe_write(LOCALE_MPQ, [('DBFilesClient\\Item.dbc', newdbc)])
-    verify_path = CLIENT_MPQ + '.new' if os.path.exists(CLIENT_MPQ + '.new') else CLIENT_MPQ
+    # Prefer the installed patch; only fall back to a staged .new when the client
+    # holds the real MPQ (so a stale .new from an earlier run cannot be picked up).
+    verify_path = CLIENT_MPQ
+    if MPQReader(CLIENT_MPQ).read('DBFilesClient\\Item.dbc') != newdbc and os.path.exists(CLIENT_MPQ + '.new'):
+        verify_path = CLIENT_MPQ + '.new'
     check = MPQReader(verify_path).read('DBFilesClient\\Item.dbc')
     assert check == newdbc, 'MPQ readback mismatch'
     mc, rc, fc, rsz, sbs = struct.unpack_from('<4sIIII', check, 0)
