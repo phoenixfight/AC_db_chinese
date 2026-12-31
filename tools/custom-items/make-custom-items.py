@@ -23,7 +23,7 @@ LOCALE_MPQ = os.path.join(CLIENT, 'Data', 'zhCN', 'patch-zhCN-3.MPQ')
 # 3.3.5 ItemModType codes
 STAT = {
     'agility': 3, 'strength': 4, 'intellect': 5, 'spirit': 6, 'stamina': 7,
-    'defense': 12, 'dodge': 13, 'block': 15, 'hit': 31, 'crit': 32, 'resilience': 35,
+    'defense': 12, 'dodge': 13, 'parry': 14, 'block': 15, 'hit': 31, 'crit': 32, 'resilience': 35,
     'haste': 36, 'expertise': 37, 'attackpower': 38,
     'spellhealing': 41, 'spelldamage': 42, 'manaregen': 43,
     'armorpenetration': 44, 'spellpower': 45,
@@ -99,6 +99,40 @@ ITEMS = [
          limits=dict(ItemLimitCategory=0, maxcount=0),
          fields=dict(ContainerSlots=36, BuyPrice=1000000, SellPrice=1000000),
          stats=[]),
+    # Kirin Tor rings: spellid_2=54406 (Teleport: Dalaran) is inherited from the template.
+    dict(entry=1000013, template=51557, name='防御之戒',
+         limits=dict(ItemLimitCategory=0, maxcount=0),
+         stats=[('strength', 50000), ('intellect', 50000), ('agility', 50000),
+                ('stamina', 50000), ('spirit', 50000), ('hit', 50000),
+                ('defense', 50000), ('block', 50000), ('dodge', 50000),
+                ('spellpower', 50000)]),
+    dict(entry=1000014, template=51560, name='攻击之戒',
+         limits=dict(ItemLimitCategory=0, maxcount=0),
+         stats=[('strength', 50000), ('intellect', 50000), ('agility', 50000),
+                ('stamina', 50000), ('spirit', 50000), ('hit', 50000),
+                ('crit', 50000), ('haste', 50000), ('attackpower', 50000),
+                ('spellpower', 50000)]),
+    dict(entry=1000015, template=51557, name='普通防御之戒',
+         limits=dict(ItemLimitCategory=0, maxcount=0),
+         fields=dict(Quality=4),
+         stats=[('strength', 500), ('intellect', 500), ('agility', 500),
+                ('stamina', 500), ('spirit', 500), ('hit', 1000),
+                ('defense', 1000), ('block', 1000), ('dodge', 1000),
+                ('spellpower', 1000)]),
+    dict(entry=1000016, template=51560, name='普通攻击之戒',
+         limits=dict(ItemLimitCategory=0, maxcount=0),
+         fields=dict(Quality=4),
+         stats=[('strength', 500), ('intellect', 500), ('agility', 500),
+                ('stamina', 500), ('spirit', 500), ('hit', 1000),
+                ('crit', 1000), ('haste', 1000), ('attackpower', 1000),
+                ('spellpower', 1000)]),
+    # Thunderfury: spellid_1=21992 PPM=4 (chance-on-hit proc) inherited.
+    # DPS 350 at 1.9s swing: (532+798)/2/1.9 = 350
+    dict(entry=1000017, template=19019, name='逐风者之剑',
+         damage=dict(dmg_min1=532, dmg_max1=798, dmg_type1=0, delay=1900),
+         stats=[('strength', 500), ('intellect', 500), ('agility', 500),
+                ('stamina', 500), ('spirit', 500), ('hit', 1000),
+                ('crit', 1000), ('haste', 1000), ('parry', 1000)]),
 ]
 
 

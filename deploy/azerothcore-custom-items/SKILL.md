@@ -92,10 +92,15 @@ python mpq_tool.py pack out.MPQ --add <local-file> <archive-name>
 | 1000010 | 相位之剑 | 1728 Teebu's Blazing Longsword | 定制配置继承 1000006（`inherit_config`） |
 | 1000011 | 相位之剑 | 1728 | 定制配置继承 1000008（`inherit_config`） |
 | 1000012 | 无尽背包 | 50317 Papa's New Bag | 容器 36 格（`ContainerSlots`），`maxcount=0`，`BuyPrice`/`SellPrice`=1000000 铜（100G） |
+| 1000013 | 防御之戒 | 51557 Runed Signet of K.T. | 橙色、不唯一；保留 `spellid_2=54406` 传送达拉然 |
+| 1000014 | 攻击之戒 | 51560 Runed Band of K.T. | 橙色、不唯一；保留传送达拉然 |
+| 1000015 | 普通防御之戒 | 51557 | **紫色**(`Quality=4`)、不唯一；保留传送达拉然 |
+| 1000016 | 普通攻击之戒 | 51560 | **紫色**(`Quality=4`)、不唯一；保留传送达拉然 |
+| 1000017 | 逐风者之剑 | 19019 Thunderfury | DPS 350 / 1.9s，`spellid_1=21992` PPM=4 特效保留，唯一 |
 
-生成器支持 `fields` 覆盖任意 `item_template` 列（如背包格数、价格），以及 `inherit_config` 复用另一件定制物品的属性/伤害/插槽配置。
+生成器支持 `fields` 覆盖任意 `item_template` 列（如背包格数、价格、`Quality`），以及 `inherit_config` 复用另一件定制物品的属性/伤害/插槽配置。模板的 `spellid_*`/`spelltrigger_*`/`spellppmRate_*`/`spellcooldown_*` 等一律继承，因此传送与特效自动保留。
 
-全部物品统一 `Quality=5`（橙色/传说）、`ItemLevel=300`、`RequiredLevel=1`。模板 30311 (Warp Slicer) 带 `Flags=100352`（含 `ITEM_FLAG_REAL_DURATION`），克隆出的物品会被服务器按时限清理，因此 1000006/1000008 已改以 39344 为模板；新物品不要再用 30311。模板语义提醒：54588 实为饰品（InventoryType 12），43085 实为盾牌（class 4 / InventoryType 14）；34334、1728 自带 `maxcount=1`（唯一）。
+物品统一 `ItemLevel=300`、`RequiredLevel=1`；默认 `Quality=5`（橙色），需紫色的用 `fields=dict(Quality=4)`。模板 30311 (Warp Slicer) 带 `Flags=100352`（含 `ITEM_FLAG_REAL_DURATION`），克隆出的物品会被服务器按时限清理，因此 1000006/1000008 已改以 39344 为模板；新物品不要再用 30311。模板语义提醒：54588 实为饰品（InventoryType 12），43085 实为盾牌（class 4 / InventoryType 14）；34334、1728 自带 `maxcount=1`（唯一）。
 
 ## 7. 验证与常见坑
 
