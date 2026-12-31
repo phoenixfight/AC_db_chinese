@@ -37,6 +37,10 @@ SOCKETS = dict(socketColor_1=2, socketColor_2=2, socketColor_3=4,
 SOCKETS_RGB = dict(socketColor_1=2, socketColor_2=4, socketColor_3=8,
                    socketContent_1=0, socketContent_2=0, socketContent_3=0,
                    socketBonus=0)
+# 1 meta (colorful) + 1 red + 1 yellow (SOCKET_COLOR_META=1)
+SOCKETS_META_RY = dict(socketColor_1=1, socketColor_2=2, socketColor_3=4,
+                       socketContent_1=0, socketContent_2=0, socketContent_3=0,
+                       socketBonus=0)
 
 ITEMS = [
     dict(entry=1000001, template=36942, name='霜之哀伤',
@@ -162,6 +166,12 @@ ITEMS = [
          stats=[('strength', 200), ('intellect', 200), ('agility', 200),
                 ('stamina', 200), ('haste', 2000), ('crit', 2000),
                 ('hit', 2000), ('attackpower', 1000), ('spellpower', 1000)]),
+    # Ashbringer (Extra Effects), 50442: inherits its 3.0s delay, 0 damage and spell 18112.
+    dict(entry=1000021, template=50442, name='灰烬使者',
+         sockets=SOCKETS_META_RY,
+         stats=[('strength', 200), ('agility', 200), ('intellect', 200),
+                ('stamina', 200), ('hit', 200), ('haste', 200),
+                ('crit', 200), ('armorpenetration', 200)]),
 ]
 
 
