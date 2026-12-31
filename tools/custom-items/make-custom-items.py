@@ -33,6 +33,10 @@ STAT = {
 SOCKETS = dict(socketColor_1=2, socketColor_2=2, socketColor_3=4,
                socketContent_1=0, socketContent_2=0, socketContent_3=0,
                socketBonus=0)
+# 1 red + 1 yellow + 1 blue (SOCKET_COLOR_BLUE=8)
+SOCKETS_RGB = dict(socketColor_1=2, socketColor_2=4, socketColor_3=8,
+                   socketContent_1=0, socketContent_2=0, socketContent_3=0,
+                   socketBonus=0)
 
 ITEMS = [
     dict(entry=1000001, template=36942, name='霜之哀伤',
@@ -72,7 +76,7 @@ ITEMS = [
          sockets=SOCKETS,
          stats=[('agility', 200), ('stamina', 200), ('hit', 2000),
                 ('crit', 2000), ('haste', 2000), ('spellpower', 10000)]),
-    dict(entry=1000007, template=43085, name='皇家之剑',
+    dict(entry=1000007, template=43085, name='皇家之盾',
          sockets=SOCKETS,
          stats=[('strength', 200), ('intellect', 200), ('agility', 200),
                 ('stamina', 200), ('hit', 2000), ('defense', 2000),
@@ -84,15 +88,17 @@ ITEMS = [
          stats=[('strength', 50000), ('intellect', 50000), ('agility', 50000),
                 ('stamina', 50000), ('hit', 50000), ('crit', 50000),
                 ('haste', 50000), ('spellpower', 50000)]),
-    dict(entry=1000009, template=43085, name='皇家之剑',
+    dict(entry=1000009, template=43085, name='皇家之盾',
          sockets=SOCKETS,
          stats=[('strength', 50000), ('intellect', 50000), ('agility', 50000),
                 ('stamina', 50000), ('hit', 50000), ('defense', 50000),
                 ('block', 50000), ('dodge', 50000), ('spellpower', 50000)]),
     # Same custom config as 1000006 / 1000008, but cloned from item 1728.
     dict(entry=1000010, template=1728, name='相位之剑', inherit_config=1000006,
+         limits=dict(ItemLimitCategory=0, maxcount=0),
          stats=[]),
     dict(entry=1000011, template=1728, name='相位之剑', inherit_config=1000008,
+         limits=dict(ItemLimitCategory=0, maxcount=0),
          stats=[]),
     # 36-slot bag, non-unique, 100g vendor buy/sell price.
     dict(entry=1000012, template=50317, name='无尽背包',
@@ -138,6 +144,17 @@ ITEMS = [
          stats=[('strength', 500), ('agility', 500), ('stamina', 500),
                 ('intellect', 500), ('spirit', 500), ('haste', 1000),
                 ('crit', 1000), ('hit', 1000), ('spellpower', 5000)]),
+    # The Hungering Cold (23577) as a 1H sword base; red/yellow/blue sockets.
+    dict(entry=1000019, template=23577, name='皇家防御之剑',
+         sockets=SOCKETS_RGB,
+         stats=[('strength', 200), ('intellect', 200), ('agility', 200),
+                ('stamina', 200), ('hit', 2000), ('defense', 2000),
+                ('block', 2000), ('dodge', 2000), ('spellpower', 1000)]),
+    dict(entry=1000020, template=23577, name='皇家攻击之剑',
+         sockets=SOCKETS_RGB,
+         stats=[('strength', 200), ('intellect', 200), ('agility', 200),
+                ('stamina', 200), ('haste', 2000), ('crit', 2000),
+                ('hit', 2000), ('attackpower', 1000), ('spellpower', 1000)]),
 ]
 
 
@@ -181,6 +198,11 @@ def main():
         row.update(stats_spec.get('limits', {}))
         row.update(stats_spec.get('sockets', {}))
         row.update(stats_spec.get('fields', {}))
+        # Per-item overrides win over the inherited custom config.
+        row.update(spec.get('damage', {}))
+        row.update(spec.get('limits', {}))
+        row.update(spec.get('sockets', {}))
+        row.update(spec.get('fields', {}))
         for n in range(1, 11):
             row['stat_type%d' % n] = 0
             row['stat_value%d' % n] = 0
