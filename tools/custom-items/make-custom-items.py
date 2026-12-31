@@ -146,11 +146,14 @@ ITEMS = [
                 ('crit', 1000), ('hit', 1000), ('spellpower', 5000)]),
     # The Hungering Cold (23577) as a 1H sword base; red/yellow/blue sockets.
     dict(entry=1000019, template=23577, name='皇家防御之剑',
+         # 23577 has ITEM_FLAG_UNIQUE_EQUIPPABLE (0x80000); clear it so two can be equipped.
+         fields=dict(Flags=0),
          sockets=SOCKETS_RGB,
          stats=[('strength', 200), ('intellect', 200), ('agility', 200),
                 ('stamina', 200), ('hit', 2000), ('defense', 2000),
                 ('block', 2000), ('dodge', 2000), ('spellpower', 1000)]),
     dict(entry=1000020, template=23577, name='皇家攻击之剑',
+         fields=dict(Flags=0),
          sockets=SOCKETS_RGB,
          stats=[('strength', 200), ('intellect', 200), ('agility', 200),
                 ('stamina', 200), ('haste', 2000), ('crit', 2000),

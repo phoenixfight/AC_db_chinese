@@ -101,7 +101,7 @@ python mpq_tool.py pack out.MPQ --add <local-file> <archive-name>
 | 1000019 | 皇家防御之剑 | 23577 The Hungering Cold | 力智敏耐 200，命中/防御/格挡/躲闪 2000，法术强度 1000；3 孔红黄蓝 |
 | 1000020 | 皇家攻击之剑 | 23577 | 力智敏耐 200，急速/暴击/命中 2000，攻击强度与法术强度 1000；3 孔红黄蓝 |
 
-3 孔配置除 `SOCKETS`（2红1黄）外还有 `SOCKETS_RGB`（红/黄/蓝 = 2/4/8）。`inherit_config` 物品仍可用自己的 `limits`/`fields`/`sockets`/`damage` 覆盖继承来的配置（自身覆盖最后生效）。23577 带 `Flags=524288`（`ITEM_FLAG_UNIQUE_EQUIPPABLE`），因此 1000019/1000020 是"唯一装备"，不是 `maxcount` 唯一。
+3 孔配置除 `SOCKETS`（2红1黄）外还有 `SOCKETS_RGB`（红/黄/蓝 = 2/4/8）。`inherit_config` 物品仍可用自己的 `limits`/`fields`/`sockets`/`damage` 覆盖继承来的配置（自身覆盖最后生效）。23577 带 `Flags=524288`（`ITEM_FLAG_UNIQUE_EQUIPPABLE`），会让克隆物品"只能装备一件"（与 `maxcount` 唯一无关）；1000019/1000020 已用 `fields=dict(Flags=0)` 清掉，可双持。
 
 `template` 可以是基础物品，也可以是**列表中更早的定制物品**（生成器按顺序把新 DBC 记录加入查找表），用于"复制某件已做好的物品再改属性"。
 
